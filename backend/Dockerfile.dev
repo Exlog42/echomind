@@ -1,0 +1,38 @@
+FROM python:3.11-slim
+
+# 设置工作目录
+WORKDIR /app
+
+# 安装系统依赖
+RUN apt-get update && apt-get install -y \
+  build-essential \
+  default-libmysqlclient-dev \
+  pkg-config \
+  netcat-traditional \
+  curl \
+  && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements file
+COPY requirements.txt .
+
+# Install Python packages
+RUN pip install --no-cache-dir -r requirements.txt || \
+  (echo "Retrying in 5 seconds..." && sleep 5 && pip install --no-cache-dir -r requirements.txt) || \
+  (echo "Retrying in 10 seconds..." && sleep 10 && pip install --no-cache-dir -r requirements.txt)
+
+# Copy entrypoint script
+COPY start.sh .
+RUN chmod +x start.sh
+
+# 把项目所有文件拷贝到/app下
+COPY . .
+
+# 创建上传目录
+RUN mkdir -p uploads
+
+# 设置Python路径和环境
+ENV PYTHONPATH=/app
+ENV ENVIRONMENT=development
+
+# 运行应用程序
+ENTRYPOINT ["./start.sh"]

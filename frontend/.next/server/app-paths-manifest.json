@@ -1,0 +1,6 @@
+{
+  "/dashboard/chat/[id]/page": "app/dashboard/chat/[id]/page.js",
+  "/dashboard/page": "app/dashboard/page.js",
+  "/login/page": "app/login/page.js",
+  "/dashboard/knowledge/page": "app/dashboard/knowledge/page.js"
+}
